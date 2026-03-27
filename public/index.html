@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel Blog API - Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .auth-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #229954;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .response {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .response.success {
+            border-left-color: #27ae60;
+        }
+
+        .response.error {
+            border-left-color: #e74c3c;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .user-info {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            color: #667eea;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Laravel Blog API - Frontend</h1>
+            <p>Test your API endpoints with this interactive frontend</p>
+            <div id="user-info" class="user-info hidden">
+                <strong>Logged in as:</strong> <span id="user-name"></span>
+                <button onclick="logout()" class="danger" style="margin-left: 10px;">Logout</button>
+            </div>
+        </header>
+
+        <!-- Auth Section -->
+        <div class="auth-section" id="auth-section">
+            <h2>🔐 Authentication</h2>
+            <div class="tabs">
+                <div class="tab active" onclick="showAuthTab('login')">Login</div>
+                <div class="tab" onclick="showAuthTab('register')">Register</div>
+            </div>
+
+            <div id="login-tab" class="tab-content active">
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="login-email" placeholder="admin@example.com" value="admin@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="login-password" placeholder="password" value="password">
+                </div>
+                <button onclick="login()" class="success">Login</button>
+            </div>
+
+            <div id="register-tab" class="tab-content">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="register-name" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="register-email" placeholder="john@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="register-password" placeholder="password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password:</label>
+                    <input type="password" id="register-password-confirm" placeholder="password">
+                </div>
+                <button onclick="register()" class="success">Register</button>
+            </div>
+
+            <div id="auth-response" class="response hidden"></div>
+        </div>
+
+        <!-- Main Content (Hidden until authenticated) -->
+        <div id="main-content" class="hidden">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('posts')">📝 Posts</div>
+                <div class="tab" onclick="showTab('comments')">💬 Comments</div>
+                <div class="tab" onclick="showTab('tags')">🏷️ Tags</div>
+                <div class="tab" onclick="showTab('profile')">👤 Profile</div>
+            </div>
+
+            <!-- Posts Tab -->
+            <div id="posts-tab" class="tab-content active">
+                <h2>Posts Management</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Create Post</h3>
+                        <div class="form-group">
+                            <label>Title:</label>
+                            <input type="text" id="post-title" placeholder="Post title">
+                        </div>
+                        <div class="form-group">
+                            <label>Body:</label>
+                            <textarea id="post-body" placeholder="Post content"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Tags (comma separated IDs):</label>
+                            <input type="text" id="post-tags" placeholder="1,2,3">
+                        </div>
+                        <button onclick="createPost()" class="success">Create Post</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Search & Filter</h3>
+                        <div class="form-group">
+                            <label>Search:</label>
+                            <input type="text" id="post-search" placeholder="Search posts...">
+                        </div>
+                        <div class="form-group">
+                            <label>Tag:</label>
+                            <input type="text" id="post-tag-filter" placeholder="Tag slug">
+                        </div>
+                        <button onclick="loadPosts()">Search</button>
+                    </div>
+                </div>
+
+                <div id="posts-list" class="grid" style="margin-top: 20px;"></div>
+                <div id="posts-response" class="response hidden"></div>
+            </div>
+
+            <!-- Comments Tab -->
+            <div id="comments-tab" class="tab-content">
+                <h2>Comments Management</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Add Comment</h3>
+                        <div class="form-group">
+                            <label>Post ID:</label>
+                            <input type="number" id="comment-post-id" placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Comment:</label>
+                            <textarea id="comment-body" placeholder="Your comment"></textarea>
+                        </div>
+                        <button onclick="createComment()" class="success">Add Comment</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>View Comments</h3>
+                        <div class="form-group">
+                            <label>Post ID:</label>
+                            <input type="number" id="view-comments-post-id" placeholder="1">
+                        </div>
+                        <button onclick="loadComments()">Load Comments</button>
+                    </div>
+                </div>
+
+                <div id="comments-list" class="grid" style="margin-top: 20px;"></div>
+                <div id="comments-response" class="response hidden"></div>
+            </div>
+
+            <!-- Tags Tab -->
+            <div id="tags-tab" class="tab-content">
+                <h2>Tags Management</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Create Tag</h3>
+                        <div class="form-group">
+                            <label>Name:</label>
+                            <input type="text" id="tag-name" placeholder="Tag name">
+                        </div>
+                        <button onclick="createTag()" class="success">Create Tag</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Search Tags</h3>
+                        <div class="form-group">
+                            <label>Search:</label>
+                            <input type="text" id="tag-search" placeholder="Search tags...">
+                        </div>
+                        <button onclick="loadTags()">Search</button>
+                    </div>
+                </div>
+
+                <div id="tags-list" class="grid" style="margin-top: 20px;"></div>
+                <div id="tags-response" class="response hidden"></div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile-tab" class="tab-content">
+                <h2>User Profile</h2>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Update Profile</h3>
+                        <div class="form-group">
+                            <label>Name:</label>
+                            <input type="text" id="profile-name" placeholder="Your name">
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="profile-email" placeholder="your@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label>New Password (leave blank to keep current):</label>
+                            <input type="password" id="profile-password" placeholder="New password">
+                        </div>
+                        <button onclick="updateProfile()" class="success">Update Profile</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>My Activity</h3>
+                        <button onclick="loadMyPosts()">My Posts</button>
+                        <button onclick="loadMyComments()" style="margin-top: 10px;">My Comments</button>
+                    </div>
+                </div>
+
+                <div id="profile-response" class="response hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000/api';
+        let token = localStorage.getItem('token');
+        let currentUser = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            if (token) {
+                loadUserProfile();
+            }
+        });
+
+        // Auth functions
+        function showAuthTab(tab) {
+            document.querySelectorAll('.auth-section .tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-section .tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                showResponse('auth-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    token = data.data.access_token;
+                    localStorage.setItem('token', token);
+                    currentUser = data.data.user;
+                    showMainContent();
+                }
+            } catch (error) {
+                showResponse('auth-response', { error: error.message }, false);
+            }
+        }
+
+        async function register() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const password_confirmation = document.getElementById('register-password-confirm').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, password_confirmation })
+                });
+
+                const data = await response.json();
+                showResponse('auth-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    token = data.data.access_token;
+                    localStorage.setItem('token', token);
+                    currentUser = data.data.user;
+                    showMainContent();
+                }
+            } catch (error) {
+                showResponse('auth-response', { error: error.message }, false);
+            }
+        }
+
+        function logout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('user-info').classList.add('hidden');
+        }
+
+        async function loadUserProfile() {
+            try {
+                const response = await fetch(`${API_URL}/auth/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    currentUser = data.data;
+                    showMainContent();
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                logout();
+            }
+        }
+
+        function showMainContent() {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('main-content').classList.remove('hidden');
+            document.getElementById('user-info').classList.remove('hidden');
+            document.getElementById('user-name').textContent = currentUser.name;
+            
+            // Load initial data
+            loadPosts();
+            loadTags();
+        }
+
+        // Tab functions
+        function showTab(tab) {
+            document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+
+        // Posts functions
+        async function loadPosts() {
+            const search = document.getElementById('post-search').value;
+            const tag = document.getElementById('post-tag-filter').value;
+            
+            let url = `${API_URL}/posts?`;
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (tag) url += `tag=${encodeURIComponent(tag)}&`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    displayPosts(data.data.data);
+                }
+            } catch (error) {
+                console.error('Error loading posts:', error);
+            }
+        }
+
+        function displayPosts(posts) {
+            const container = document.getElementById('posts-list');
+            container.innerHTML = posts.map(post => `
+                <div class="card">
+                    <h3>${post.title}</h3>
+                    <p>${post.body.substring(0, 100)}...</p>
+                    <p><strong>Views:</strong> ${post.views} | <strong>Comments:</strong> ${post.comments_count || 0}</p>
+                    <div>
+                        ${post.tags.map(tag => `<span class="badge">${tag.name}</span>`).join('')}
+                    </div>
+                    <div class="btn-group">
+                        <button onclick="viewPost(${post.id})">View</button>
+                        ${currentUser && post.user_id === currentUser.id ? `
+                            <button onclick="deletePost(${post.id})" class="danger">Delete</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function createPost() {
+            const title = document.getElementById('post-title').value;
+            const body = document.getElementById('post-body').value;
+            const tags = document.getElementById('post-tags').value.split(',').map(t => parseInt(t.trim())).filter(t => !isNaN(t));
+
+            try {
+                const response = await fetch(`${API_URL}/posts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ title, body, tags })
+                });
+
+                const data = await response.json();
+                showResponse('posts-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    document.getElementById('post-title').value = '';
+                    document.getElementById('post-body').value = '';
+                    document.getElementById('post-tags').value = '';
+                    loadPosts();
+                }
+            } catch (error) {
+                showResponse('posts-response', { error: error.message }, false);
+            }
+        }
+
+        async function viewPost(id) {
+            try {
+                const response = await fetch(`${API_URL}/posts/${id}`);
+                const data = await response.json();
+                showResponse('posts-response', data, response.ok);
+            } catch (error) {
+                showResponse('posts-response', { error: error.message }, false);
+            }
+        }
+
+        async function deletePost(id) {
+            if (!confirm('Are you sure you want to delete this post?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/posts/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                showResponse('posts-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    loadPosts();
+                }
+            } catch (error) {
+                showResponse('posts-response', { error: error.message }, false);
+            }
+        }
+
+        // Comments functions
+        async function loadComments() {
+            const postId = document.getElementById('view-comments-post-id').value;
+            if (!postId) {
+                alert('Please enter a Post ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/posts/${postId}/comments`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    displayComments(data.data.data);
+                }
+            } catch (error) {
+                console.error('Error loading comments:', error);
+            }
+        }
+
+        function displayComments(comments) {
+            const container = document.getElementById('comments-list');
+            container.innerHTML = comments.map(comment => `
+                <div class="card">
+                    <p>${comment.body}</p>
+                    <p><strong>By:</strong> ${comment.user ? comment.user.name : 'Unknown'}</p>
+                    <p><strong>Date:</strong> ${new Date(comment.created_at).toLocaleDateString()}</p>
+                    ${currentUser && comment.user_id === currentUser.id ? `
+                        <button onclick="deleteComment(${comment.post_id}, ${comment.id})" class="danger">Delete</button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function createComment() {
+            const postId = document.getElementById('comment-post-id').value;
+            const body = document.getElementById('comment-body').value;
+
+            if (!postId || !body) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/posts/${postId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ body })
+                });
+
+                const data = await response.json();
+                showResponse('comments-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    document.getElementById('comment-body').value = '';
+                    loadComments();
+                }
+            } catch (error) {
+                showResponse('comments-response', { error: error.message }, false);
+            }
+        }
+
+        async function deleteComment(postId, commentId) {
+            if (!confirm('Are you sure you want to delete this comment?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/posts/${postId}/comments/${commentId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                showResponse('comments-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    loadComments();
+                }
+            } catch (error) {
+                showResponse('comments-response', { error: error.message }, false);
+            }
+        }
+
+        // Tags functions
+        async function loadTags() {
+            const search = document.getElementById('tag-search').value;
+            
+            let url = `${API_URL}/tags?`;
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    displayTags(data.data.data);
+                }
+            } catch (error) {
+                console.error('Error loading tags:', error);
+            }
+        }
+
+        function displayTags(tags) {
+            const container = document.getElementById('tags-list');
+            container.innerHTML = tags.map(tag => `
+                <div class="card">
+                    <h3>${tag.name}</h3>
+                    <p><strong>Slug:</strong> ${tag.slug}</p>
+                    <p><strong>Posts:</strong> ${tag.posts_count || 0}</p>
+                    ${currentUser ? `
+                        <button onclick="deleteTag(${tag.id})" class="danger">Delete</button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function createTag() {
+            const name = document.getElementById('tag-name').value;
+
+            if (!name) {
+                alert('Please enter a tag name');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/tags`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+                showResponse('tags-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    document.getElementById('tag-name').value = '';
+                    loadTags();
+                }
+            } catch (error) {
+                showResponse('tags-response', { error: error.message }, false);
+            }
+        }
+
+        async function deleteTag(id) {
+            if (!confirm('Are you sure you want to delete this tag?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/tags/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                showResponse('tags-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    loadTags();
+                }
+            } catch (error) {
+                showResponse('tags-response', { error: error.message }, false);
+            }
+        }
+
+        // Profile functions
+        async function updateProfile() {
+            const name = document.getElementById('profile-name').value;
+            const email = document.getElementById('profile-email').value;
+            const password = document.getElementById('profile-password').value;
+
+            const body = {};
+            if (name) body.name = name;
+            if (email) body.email = email;
+            if (password) {
+                body.password = password;
+                body.password_confirmation = password;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+                showResponse('profile-response', data, response.ok);
+
+                if (response.ok && data.success) {
+                    currentUser = data.data;
+                    document.getElementById('user-name').textContent = currentUser.name;
+                    document.getElementById('profile-password').value = '';
+                }
+            } catch (error) {
+                showResponse('profile-response', { error: error.message }, false);
+            }
+        }
+
+        async function loadMyPosts() {
+            try {
+                const response = await fetch(`${API_URL}/user/posts`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                showResponse('profile-response', data, response.ok);
+            } catch (error) {
+                showResponse('profile-response', { error: error.message }, false);
+            }
+        }
+
+        async function loadMyComments() {
+            try {
+                const response = await fetch(`${API_URL}/user/comments`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+                showResponse('profile-response', data, response.ok);
+            } catch (error) {
+                showResponse('profile-response', { error: error.message }, false);
+            }
+        }
+
+        // Utility functions
+        function showResponse(elementId, data, success) {
+            const element = document.getElementById(elementId);
+            element.classList.remove('hidden');
+            element.classList.remove('success', 'error');
+            element.classList.add(success ? 'success' : 'error');
+            element.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+    </script>
+</body>
+</html>
